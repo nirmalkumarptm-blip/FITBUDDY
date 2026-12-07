@@ -1,24 +1,84 @@
 
 document.addEventListener("DOMContentLoaded", () => {
-    console.log("FITBUDDY loaded successfully!");
 
-    const currentWeight = document.getElementById("currentWeight");
-    const targetWeight = document.getElementById("targetWeight");
-    const daysCompleted = document.getElementById("daysCompleted");
-    const progressPercent = document.getElementById("progressPercent");
+    const profileForm = document.getElementById("profileForm");
 
-    const savedCurrentWeight = localStorage.getItem("fitbuddy_current_weight");
-    const savedTargetWeight = localStorage.getItem("fitbuddy_target_weight");
+    function loadProfile() {
 
-    if (savedCurrentWeight) {
-        currentWeight.textContent = savedCurrentWeight + " kg";
+        const profile = JSON.parse(
+            localStorage.getItem("fitbuddy_profile") || "null"
+        );
+
+        if (!profile) return;
+
+        document.getElementById("userName").value = profile.name;
+        document.getElementById("userAge").value = profile.age;
+        document.getElementById("userHeight").value = profile.height;
+        document.getElementById("inputCurrentWeight").value = profile.currentWeight;
+        document.getElementById("inputTargetWeight").value = profile.targetWeight;
+        document.getElementById("challengeDuration").value = profile.duration;
+
+        updateDashboard(profile);
     }
 
-    if (savedTargetWeight) {
-        targetWeight.textContent = savedTargetWeight + " kg";
+    function updateDashboard(profile) {
+
+        document.getElementById("currentWeight").textContent =
+            profile.currentWeight + " kg";
+
+        document.getElementById("targetWeight").textContent =
+            profile.targetWeight + " kg";
+
+        document.getElementById("daysCompleted").textContent =
+            "0 / " + profile.duration;
+
+        document.getElementById("progressPercent").textContent = "0%";
     }
 
-    daysCompleted.textContent = "0 / 30";
-    progressPercent.textContent = "0%";
+    profileForm.addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const profile = {
+            name: document.getElementById("userName").value.trim(),
+            age: Number(document.getElementById("userAge").value),
+            height: Number(document.getElementById("userHeight").value),
+            currentWeight: Number(document.getElementById("inputCurrentWeight").value),
+            targetWeight: Number(document.getElementById("inputTargetWeight").value),
+            duration: Number(document.getElementById("challengeDuration").value)
+        };
+
+        if (
+            !profile.name ||
+            !Number.isFinite(profile.age) ||
+            !Number.isFinite(profile.height) ||
+            !Number.isFinite(profile.currentWeight) ||
+            !Number.isFinite(profile.targetWeight) ||
+            profile.age <= 0 ||
+            profile.height <= 0 ||
+            profile.currentWeight <= 0 ||
+            profile.targetWeight <= 0
+        ) {
+            alert("Please enter valid profile details.");
+            return;
+        }
+
+        if (profile.targetWeight >= profile.currentWeight) {
+            alert("Target weight should be less than current weight for this weight-loss plan.");
+            return;
+        }
+
+        localStorage.setItem(
+            "fitbuddy_profile",
+            JSON.stringify(profile)
+        );
+
+        updateDashboard(profile);
+
+        alert("Your FITBUDDY profile has been saved successfully!");
+
+    });
+
+    loadProfile();
+
 });
-
