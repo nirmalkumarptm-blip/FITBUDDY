@@ -243,3 +243,76 @@ footer {
     }
 }
 
+
+/* PERSONAL PROFILE SETUP */
+
+.profile-section {
+    background: var(--slate);
+    border: 1px solid #3b4255;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 40px;
+}
+
+.profile-section > p {
+    color: var(--light-blue);
+    margin: 10px 0 25px;
+    line-height: 1.5;
+}
+
+#profileForm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 20px;
+}
+
+#profileForm label {
+    color: var(--light-blue);
+    font-size: 14px;
+    font-weight: bold;
+    align-self: end;
+}
+
+#profileForm input,
+#profileForm select {
+    width: 100%;
+    padding: 13px;
+    background: var(--navy);
+    color: var(--white);
+    border: 1px solid #536078;
+    border-radius: 8px;
+    outline: none;
+    font-size: 15px;
+}
+
+#profileForm input:focus,
+#profileForm select:focus {
+    border-color: var(--light-blue);
+}
+
+#profileForm button {
+    grid-column: 1 / -1;
+    padding: 15px;
+    margin-top: 15px;
+    background: var(--lime);
+    color: var(--navy);
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#profileForm button:hover {
+    opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+    #profileForm {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-section {
+        padding: 20px;
+    }
+}
