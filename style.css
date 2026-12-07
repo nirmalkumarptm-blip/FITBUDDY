@@ -1,1 +1,245 @@
 
+:root {
+    --light-blue: #A8DCE7;
+    --navy: #101422;
+    --white: #FFFFFF;
+    --slate: #272B3B;
+    --lime: #C8FF00;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 0 25px;
+    border-bottom: 1px solid var(--slate);
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.logo span {
+    color: var(--light-blue);
+}
+
+.profile-btn {
+    background: var(--slate);
+    color: var(--white);
+    border: 1px solid var(--light-blue);
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.welcome-section {
+    padding: 55px 0 35px;
+}
+
+.welcome-label {
+    color: var(--lime);
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.welcome-section h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    margin-bottom: 15px;
+}
+
+.welcome-section h1 span {
+    color: var(--light-blue);
+}
+
+.welcome-section p:last-child {
+    color: var(--light-blue);
+    line-height: 1.6;
+}
+
+section {
+    margin-bottom: 45px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.section-heading span {
+    background: var(--lime);
+    color: var(--navy);
+    padding: 8px 13px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+h2 {
+    font-size: 23px;
+}
+
+.weight-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.info-card,
+.progress-card,
+.feature-card {
+    background: var(--slate);
+    border: 1px solid #3b4255;
+    border-radius: 14px;
+    padding: 25px;
+}
+
+.info-card p {
+    color: var(--light-blue);
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.info-card h2 {
+    font-size: 29px;
+    color: var(--lime);
+}
+
+.progress-card {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-top: 20px;
+}
+
+.progress-circle {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    border: 7px solid var(--light-blue);
+    border-right-color: var(--lime);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.progress-card h3 {
+    margin-bottom: 10px;
+}
+
+.progress-card p {
+    color: var(--light-blue);
+    line-height: 1.5;
+}
+
+.features-section h2 {
+    margin-bottom: 20px;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.feature-card {
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--lime);
+}
+
+.feature-card span {
+    color: var(--lime);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.feature-card h3 {
+    margin: 15px 0 10px;
+    color: var(--white);
+}
+
+.feature-card p {
+    color: var(--light-blue);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+footer {
+    border-top: 1px solid var(--slate);
+    padding: 25px 0;
+    display: flex;
+    justify-content: space-between;
+    color: var(--light-blue);
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .app-container {
+        padding: 18px;
+    }
+
+    .weight-grid,
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .info-card {
+        padding: 18px;
+    }
+
+    .progress-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 420px) {
+    .weight-grid,
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    footer {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
