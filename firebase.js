@@ -1,5 +1,14 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
 import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -16,5 +25,55 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-console.log("FITBUDDY Firebase Connected!");
+const email = document.getElementById("authEmail");
+const password = document.getElementById("authPassword");
+const message = document.getElementById("authMessage");
 
+document.getElementById("authForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+});
+
+document.getElementById("signupBtn").addEventListener("click", async () => {
+  try {
+    await createUserWithEmailAndPassword(
+      auth,
+      email.value.trim(),
+      password.value
+    );
+    message.textContent = "Account created successfully!";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+});
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      email.value.trim(),
+      password.value
+    );
+    message.textContent = "Login successful!";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    message.textContent = "Logged out successfully!";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+});
+
+onAuthStateChanged(auth, (user) => {
+  document.getElementById("logoutBtn").hidden = !user;
+
+  if (user) {
+    message.textContent = "Logged in: " + user.email;
+  }
+});
+
+console.log("FITBUDDY Firebase Connected!");
