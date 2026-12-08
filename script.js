@@ -1,25 +1,21 @@
 
+import { auth, db } from "./firebase.js";
+
+import {
+    doc,
+    getDoc,
+    setDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
 document.addEventListener("DOMContentLoaded", () => {
 
     const profileForm = document.getElementById("profileForm");
 
-    function loadProfile() {
-
-        const profile = JSON.parse(
-            localStorage.getItem("fitbuddy_profile") || "null"
-        );
-
-        if (!profile) return;
-
-        document.getElementById("userName").value = profile.name;
-        document.getElementById("userAge").value = profile.age;
-        document.getElementById("userHeight").value = profile.height;
-        document.getElementById("inputCurrentWeight").value = profile.currentWeight;
-        document.getElementById("inputTargetWeight").value = profile.targetWeight;
-        document.getElementById("challengeDuration").value = profile.duration;
-
-        updateDashboard(profile);
-    }
+    let currentUser = null;
 
     function updateDashboard(profile) {
 
@@ -35,17 +31,85 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("progressPercent").textContent = "0%";
     }
 
-    profileForm.addEventListener("submit", function(event) {
+    function displayProfile(profile) {
+
+        document.getElementById("userName").value = profile.name;
+        document.getElementById("userAge").value = profile.age;
+        document.getElementById("userHeight").value = profile.height;
+        document.getElementById("inputCurrentWeight").value = profile.currentWeight;
+        document.getElementById("inputTargetWeight").value = profile.targetWeight;
+        document.getElementById("challengeDuration").value = profile.duration;
+
+        updateDashboard(profile);
+    }
+
+    async function loadProfile(user) {
+
+        try {
+
+            const userRef = doc(db, "users", user.uid);
+            const userSnapshot = await getDoc(userRef);
+
+            if (userSnapshot.exists() && userSnapshot.data().profile) {
+
+                const profile = userSnapshot.data().profile;
+
+                localStorage.setItem(
+                    "fitbuddy_profile",
+                    JSON.stringify(profile)
+                );
+
+                displayProfile(profile);
+
+            } else {
+
+                const localProfile = JSON.parse(
+                    localStorage.getItem("fitbuddy_profile") || "null"
+                );
+
+                if (localProfile) {
+                    displayProfile(localProfile);
+                }
+
+            }
+
+        } catch (error) {
+
+            console.error("Profile loading error:", error);
+            alert("Unable to load profile. Please try again.");
+
+        }
+    }
+
+    profileForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
+        if (!currentUser) {
+            alert("Please login before saving your profile.");
+            return;
+        }
+
         const profile = {
+
             name: document.getElementById("userName").value.trim(),
+
             age: Number(document.getElementById("userAge").value),
+
             height: Number(document.getElementById("userHeight").value),
-            currentWeight: Number(document.getElementById("inputCurrentWeight").value),
-            targetWeight: Number(document.getElementById("inputTargetWeight").value),
-            duration: Number(document.getElementById("challengeDuration").value)
+
+            currentWeight: Number(
+                document.getElementById("inputCurrentWeight").value
+            ),
+
+            targetWeight: Number(
+                document.getElementById("inputTargetWeight").value
+            ),
+
+            duration: Number(
+                document.getElementById("challengeDuration").value
+            )
+
         };
 
         if (
@@ -59,26 +123,70 @@ document.addEventListener("DOMContentLoaded", () => {
             profile.currentWeight <= 0 ||
             profile.targetWeight <= 0
         ) {
+
             alert("Please enter valid profile details.");
             return;
+
         }
 
         if (profile.targetWeight >= profile.currentWeight) {
-            alert("Target weight should be less than current weight for this weight-loss plan.");
+
+            alert(
+                "Target weight should be less than current weight for this weight-loss plan."
+            );
+
             return;
+
         }
 
-        localStorage.setItem(
-            "fitbuddy_profile",
-            JSON.stringify(profile)
-        );
+        if (![30, 31].includes(profile.duration)) {
 
-        updateDashboard(profile);
+            alert("Please select 30 or 31 days.");
+            return;
 
-        alert("Your FITBUDDY profile has been saved successfully!");
+        }
+
+        try {
+
+            const userRef = doc(db, "users", currentUser.uid);
+
+            await setDoc(userRef, {
+
+                profile: profile,
+
+                updatedAt: new Date().toISOString()
+
+            }, { merge: true });
+
+            localStorage.setItem(
+                "fitbuddy_profile",
+                JSON.stringify(profile)
+            );
+
+            updateDashboard(profile);
+
+            alert("Your FITBUDDY profile has been saved successfully!");
+
+        } catch (error) {
+
+            console.error("Profile save error:", error);
+
+            alert("Profile could not be saved. Please try again.");
+
+        }
 
     });
 
-    loadProfile();
+    onAuthStateChanged(auth, (user) => {
+
+        currentUser = user;
+
+        if (user) {
+
+            loadProfile(user);
+
+        }
+
+    });
 
 });
