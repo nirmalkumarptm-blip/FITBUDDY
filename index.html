@@ -348,11 +348,148 @@
 
 </section>
 
-        <!-- FUTURE SECTIONS -->
-        <section id="workoutSection" class="future-section">
-            <h2>Workout Plan</h2>
-            <p>Your workout tracker will be built here.</p>
-        </section>
+        
+<!-- WORKOUT TRACKER -->
+<section id="workoutSection" class="future-section">
+
+    <div class="section-heading">
+        <h2>Workout Tracker</h2>
+        <p>Track your daily physical activities and progress.</p>
+    </div>
+
+    <!-- WORKOUT SUMMARY -->
+    <div class="diet-summary">
+
+        <h3>Today's Workout Summary</h3>
+
+        <div class="nutrition-grid">
+
+            <div class="nutrition-card">
+                <span>Total Workouts</span>
+                <h3 id="totalWorkouts">0</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Total Duration</span>
+                <h3><span id="totalWorkoutDuration">0</span> min</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Calories Burned</span>
+                <h3><span id="totalCaloriesBurned">0</span> kcal</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ADD WORKOUT -->
+    <div class="diet-entry-card">
+
+        <h3>Add Workout</h3>
+
+        <form id="workoutForm">
+
+            <div class="form-group">
+                <label for="workoutDate">Date</label>
+
+                <input
+                    type="date"
+                    id="workoutDate"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="workoutType">Workout Type</label>
+
+                <select id="workoutType" required>
+                    <option value="">Select Workout</option>
+                    <option value="Walking">Walking</option>
+                    <option value="Running">Running</option>
+                    <option value="Cycling">Cycling</option>
+                    <option value="Home Workout">Home Workout</option>
+                    <option value="Yoga">Yoga</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="workoutStart">Start Time</label>
+
+                <input
+                    type="time"
+                    id="workoutStart"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="workoutEnd">End Time</label>
+
+                <input
+                    type="time"
+                    id="workoutEnd"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="workoutDuration">Duration (Minutes)</label>
+
+                <input
+                    type="number"
+                    id="workoutDuration"
+                    readonly
+                    placeholder="Automatically calculated"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="workoutCalories">Calories Burned (kcal)</label>
+
+                <input
+                    type="number"
+                    id="workoutCalories"
+                    readonly
+                    placeholder="Estimated automatically"
+                >
+            </div>
+
+            <button type="submit">
+                Save Workout
+            </button>
+
+            <p id="workoutMessage"></p>
+
+        </form>
+
+    </div>
+
+
+    <!-- WORKOUT HISTORY -->
+    <div class="diet-history-card">
+
+        <h3>Workout History</h3>
+
+        <div class="form-group">
+            <label for="workoutHistoryDate">View Date</label>
+
+            <input
+                type="date"
+                id="workoutHistoryDate"
+            >
+        </div>
+
+        <div id="workoutHistoryList">
+            <p>No workout records yet.</p>
+        </div>
+
+    </div>
+
+</section>
+
 
         
 <!-- FOOD TRACKER -->
