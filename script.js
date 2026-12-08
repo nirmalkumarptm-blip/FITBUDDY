@@ -1795,6 +1795,243 @@ weightDate.addEventListener("change", function() {
     renderWeightHistory(this.value);
 });
 
+    
+// 30 / 31 DAY CHALLENGE
+
+const challengeForm = document.getElementById("challengeForm");
+const challengeStartDate = document.getElementById("challengeStartDate");
+const challengeDaysInput = document.getElementById("challengeDaysInput");
+const challengeMessage = document.getElementById("challengeMessage");
+const challengeHistoryList = document.getElementById("challengeHistoryList");
+
+let activeChallenge = null;
+
+if (challengeStartDate) {
+    challengeStartDate.value = getLocalDate();
+}
+
+// DATE HELPER
+
+function getChallengeDate(date, offset) {
+    const result = new Date(date + "T00:00:00");
+    result.setDate(result.getDate() + offset);
+
+    const year = result.getFullYear();
+    const month = String(result.getMonth() + 1).padStart(2, "0");
+    const day = String(result.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+// START CHALLENGE
+
+challengeForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+        challengeMessage.textContent = "Please login first.";
+        return;
+    }
+
+    const startDate = challengeStartDate.value;
+    const duration = Number(challengeDaysInput.value);
+
+    if (!startDate || ![30, 31].includes(duration)) {
+        challengeMessage.textContent = "Please enter valid challenge details.";
+        return;
+    }
+
+    if (startDate < getLocalDate()) {
+        challengeMessage.textContent = "Please select today or a future date.";
+        return;
+    }
+
+    const challengeData = {
+        startDate: startDate,
+        duration: duration,
+        createdAt: new Date().toISOString()
+    };
+
+    try {
+        const userRef = doc(db, "users", currentUser.uid);
+
+        await setDoc(userRef, {
+            challenge: challengeData
+        }, { merge: true });
+
+        activeChallenge = challengeData;
+
+        challengeMessage.textContent = "Your challenge has started!";
+        await loadChallengeProgress();
+
+    } catch (error) {
+        console.error("Challenge save error:", error);
+        challengeMessage.textContent = "Unable to start challenge.";
+    }
+});
+
+// LOAD CHALLENGE
+
+async function loadChallengeProgress() {
+    if (!currentUser) return;
+
+    try {
+        const userRef = doc(db, "users", currentUser.uid);
+        const userSnap = await getDoc(userRef);
+
+        if (!userSnap.exists() || !userSnap.data().challenge) {
+            challengeHistoryList.textContent = "Start your challenge to see daily progress.";
+            return;
+        }
+
+        activeChallenge = userSnap.data().challenge;
+
+        challengeStartDate.value = activeChallenge.startDate;
+        challengeDaysInput.value = String(activeChallenge.duration);
+
+        await updateChallengeDashboard();
+
+    } catch (error) {
+        console.error("Challenge loading error:", error);
+        challengeMessage.textContent = "Unable to load challenge.";
+    }
+}
+
+// FETCH DAILY RECORDS
+
+async function getChallengeEntries(collectionName, startDate, endDate) {
+    const entriesRef = collection(
+        db,
+        "users",
+        currentUser.uid,
+        collectionName
+    );
+
+    const entriesQuery = query(
+        entriesRef,
+        where("date", ">=", startDate),
+        where("date", "<=", endDate)
+    );
+
+    const snapshot = await getDocs(entriesQuery);
+
+    return snapshot.docs.map(item => item.data());
+}
+
+// UPDATE CHALLENGE DASHBOARD
+
+async function updateChallengeDashboard() {
+    if (!activeChallenge || !currentUser) return;
+
+    const startDate = activeChallenge.startDate;
+    const duration = Number(activeChallenge.duration);
+    const endDate = getChallengeDate(startDate, duration - 1);
+    const today = getLocalDate();
+
+    const dietEntries = await getChallengeEntries(
+        "dietEntries", startDate, endDate
+    );
+
+    const workoutEntries = await getChallengeEntries(
+        "workoutEntries", startDate, endDate
+    );
+
+    const waterEntries = await getChallengeEntries(
+        "waterEntries", startDate, endDate
+    );
+
+    let completedDays = 0;
+    let historyHTML = "";
+
+    const profileSnap = await getDoc(
+        doc(db, "users", currentUser.uid)
+    );
+
+    const dailyWaterTarget = Number(
+        profileSnap.data()?.waterTarget || 2000
+    );
+
+    const currentDay = Math.min(
+        duration,
+        Math.max(
+            0,
+            Math.floor(
+                (new Date(today + "T00:00:00") -
+                 new Date(startDate + "T00:00:00")) / 86400000
+            ) + 1
+        )
+    );
+
+    let todayStatus = null;
+
+    for (let i = 0; i < currentDay; i++) {
+        const date = getChallengeDate(startDate, i);
+
+        const hasDiet = dietEntries.some(item => item.date === date);
+
+        const hasWorkout = workoutEntries.some(item => item.date === date);
+
+        const consumedWater = waterEntries
+            .filter(item => item.date === date)
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+        const hasWater = consumedWater >= dailyWaterTarget;
+
+        const completed = hasDiet && hasWorkout && hasWater;
+
+        if (completed) completedDays++;
+
+        if (date === today) {
+            todayStatus = { hasDiet, hasWorkout, hasWater };
+        }
+
+        historyHTML += `
+            <div class="history-item">
+                <h4>Day ${i + 1} - ${date}</h4>
+                <p>Diet: ${hasDiet ? "Completed" : "Pending"}</p>
+                <p>Workout: ${hasWorkout ? "Completed" : "Pending"}</p>
+                <p>Water: ${hasWater ? "Completed" : "Pending"}</p>
+                <p><strong>${completed ? "Day Completed" : "Not Completed"}</strong></p>
+            </div>
+        `;
+    }
+
+    const remaining = duration - completedDays;
+    const percentage = Math.round((completedDays / duration) * 100);
+
+    document.getElementById("challengeDays").textContent = duration;
+    document.getElementById("challengeCompleted").textContent = completedDays;
+    document.getElementById("challengeRemaining").textContent = remaining;
+    document.getElementById("challengeProgress").textContent = percentage;
+    document.getElementById("challengeProgressBar").style.width = percentage + "%";
+
+    if (todayStatus) {
+        document.getElementById("challengeDietStatus").textContent =
+            todayStatus.hasDiet ? "Completed" : "Pending";
+
+        document.getElementById("challengeWorkoutStatus").textContent =
+            todayStatus.hasWorkout ? "Completed" : "Pending";
+
+        document.getElementById("challengeWaterStatus").textContent =
+            todayStatus.hasWater ? "Completed" : "Pending";
+
+        document.getElementById("todayChallengeMessage").textContent =
+            "Complete all three goals to finish today's challenge.";
+    } else {
+        document.getElementById("challengeDietStatus").textContent = "Pending";
+        document.getElementById("challengeWorkoutStatus").textContent = "Pending";
+        document.getElementById("challengeWaterStatus").textContent = "Pending";
+
+        document.getElementById("todayChallengeMessage").textContent =
+            today < startDate
+                ? "Your challenge has not started yet."
+                : "Your challenge period has ended.";
+    }
+
+    challengeHistoryList.innerHTML = historyHTML ||
+        "<p>Your challenge progress will appear here.</p>";
+}
+
 
     // FIREBASE LOGIN STATUS
 
@@ -1815,6 +2052,8 @@ weightDate.addEventListener("change", function() {
         }
 
         loadWaterTarget();
+
+        loadChallengeProgress();
 
         if (weightHistoryDate) {
     loadWeightHistory();
