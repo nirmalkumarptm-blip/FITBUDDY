@@ -354,10 +354,62 @@
             <p>Your workout tracker will be built here.</p>
         </section>
 
-        <section id="foodTracker" class="future-section">
-            <h2>Food Tracker</h2>
-            <p>Your food history will be built here.</p>
-        </section>
+        
+<!-- FOOD TRACKER -->
+<section id="foodTracker" class="future-section">
+
+    <div class="section-heading">
+        <h2>Food Tracker</h2>
+        <p>Monitor your daily food intake and nutrition.</p>
+    </div>
+
+    <div class="form-group">
+        <label for="trackerDate">Select Date</label>
+        <input type="date" id="trackerDate">
+    </div>
+
+    <div class="diet-summary">
+
+        <h3>Daily Nutrition Overview</h3>
+
+        <div class="nutrition-grid">
+
+            <div class="nutrition-card">
+                <span>Total Calories</span>
+                <h3><span id="trackerCalories">0</span> kcal</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Protein</span>
+                <h3><span id="trackerProtein">0</span> g</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Carbohydrates</span>
+                <h3><span id="trackerCarbs">0</span> g</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Fat</span>
+                <h3><span id="trackerFat">0</span> g</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="diet-history-card">
+
+        <h3>Meal-wise Breakdown</h3>
+
+        <div id="mealBreakdown">
+            <p>No food records for this date.</p>
+        </div>
+
+    </div>
+
+</section>
+
 
         <section id="waterTracker" class="future-section">
             <h2>Water Tracker</h2>
