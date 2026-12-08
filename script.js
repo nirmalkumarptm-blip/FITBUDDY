@@ -731,23 +731,208 @@ if (dietDate) {
 
     }
 
+    
+// =====================================
+// FITBUDDY FOOD TRACKER
+// =====================================
+
+const trackerDate = document.getElementById("trackerDate");
+const mealBreakdown = document.getElementById("mealBreakdown");
+
+if (trackerDate) {
+    trackerDate.value = getLocalDate();
+
+    trackerDate.addEventListener("change", () => {
+        loadFoodTracker(trackerDate.value);
+    });
+}
+
+
+// LOAD FOOD TRACKER DATA
+
+async function loadFoodTracker(date) {
+
+    if (!currentUser || !date) return;
+
+    try {
+
+        const entriesRef = collection(
+            db,
+            "users",
+            currentUser.uid,
+            "dietEntries"
+        );
+
+        const entriesQuery = query(
+            entriesRef,
+            where("date", "==", date)
+        );
+
+        const snapshot = await getDocs(entriesQuery);
+
+        const entries = [];
+
+        snapshot.forEach(documentSnapshot => {
+            entries.push(documentSnapshot.data());
+        });
+
+        updateFoodTracker(entries);
+
+    } catch (error) {
+
+        console.error("Food Tracker loading error:", error);
+
+        if (mealBreakdown) {
+            mealBreakdown.textContent =
+                "Unable to load food tracker data.";
+        }
+
+    }
+
+}
+
+
+// UPDATE FOOD TRACKER
+
+function updateFoodTracker(entries) {
+
+    const totals = {
+        calories: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0
+    };
+
+    const meals = {};
+
+    entries.forEach(entry => {
+
+        totals.calories += Number(entry.calories) || 0;
+        totals.protein += Number(entry.protein) || 0;
+        totals.carbs += Number(entry.carbs) || 0;
+        totals.fat += Number(entry.fat) || 0;
+
+        const category = entry.category || "Other";
+
+        if (!meals[category]) {
+            meals[category] = {
+                calories: 0,
+                protein: 0,
+                carbs: 0,
+                fat: 0,
+                foods: []
+            };
+        }
+
+        meals[category].calories += Number(entry.calories) || 0;
+        meals[category].protein += Number(entry.protein) || 0;
+        meals[category].carbs += Number(entry.carbs) || 0;
+        meals[category].fat += Number(entry.fat) || 0;
+
+        meals[category].foods.push(entry);
+
+    });
+
+
+    document.getElementById("trackerCalories").textContent =
+        totals.calories.toFixed(1);
+
+    document.getElementById("trackerProtein").textContent =
+        totals.protein.toFixed(1);
+
+    document.getElementById("trackerCarbs").textContent =
+        totals.carbs.toFixed(1);
+
+    document.getElementById("trackerFat").textContent =
+        totals.fat.toFixed(1);
+
+
+    if (!mealBreakdown) return;
+
+    mealBreakdown.replaceChildren();
+
+    if (entries.length === 0) {
+
+        const message = document.createElement("p");
+        message.textContent = "No food records for this date.";
+
+        mealBreakdown.appendChild(message);
+        return;
+
+    }
+
+
+    const mealOrder = [
+        "Breakfast",
+        "Lunch",
+        "Evening Snacks",
+        "Dinner",
+        "Between-meal Snacks"
+    ];
+
+    mealOrder.forEach(category => {
+
+        const meal = meals[category];
+
+        if (!meal) return;
+
+        const card = document.createElement("div");
+        card.className = "food-history-item";
+
+        const heading = document.createElement("h3");
+        heading.textContent = category;
+
+        const summary = document.createElement("p");
+
+        summary.textContent =
+            `${meal.calories.toFixed(1)} kcal | ` +
+            `Protein: ${meal.protein.toFixed(1)} g | ` +
+            `Carbs: ${meal.carbs.toFixed(1)} g | ` +
+            `Fat: ${meal.fat.toFixed(1)} g`;
+
+        card.appendChild(heading);
+        card.appendChild(summary);
+
+
+        meal.foods.forEach(food => {
+
+            const foodLine = document.createElement("p");
+
+            foodLine.textContent =
+                `${food.foodName} - ${food.quantity} ${food.unit}`;
+
+            card.appendChild(foodLine);
+
+        });
+
+        mealBreakdown.appendChild(card);
+
+    });
+
+}
+
+
 
     // FIREBASE LOGIN STATUS
 
     onAuthStateChanged(auth, (user) => {
 
-        currentUser = user;
+    currentUser = user;
 
-        if (user) {
+    if (user) {
 
-    loadProfile(user);
+        loadProfile(user);
 
-    if (dietDate) {
-        loadDietEntries(dietDate.value);
+        if (dietDate) {
+            loadDietEntries(dietDate.value);
+        }
+
+        if (trackerDate) {
+            loadFoodTracker(trackerDate.value);
+        }
+
     }
 
-}
-
-    });
-
+});
+    
 });
