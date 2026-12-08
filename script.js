@@ -4,9 +4,13 @@ import { auth, db } from "./firebase.js";
 import {
     doc,
     getDoc,
-    setDoc
+    setDoc,
+    addDoc,
+    collection,
+    getDocs,
+    query,
+    where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
 import {
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -20,6 +24,438 @@ document.addEventListener("DOMContentLoaded", () => {
     const closeDietPlanner = document.getElementById("closeDietPlanner");
 
     let currentUser = null;
+
+    
+// =====================================
+// FITBUDDY DIET PLANNER
+// =====================================
+
+const dietForm = document.getElementById("dietForm");
+const dietDate = document.getElementById("dietDate");
+const dietHistoryDate = document.getElementById("dietHistoryDate");
+const dietHistoryList = document.getElementById("dietHistoryList");
+const dietMessage = document.getElementById("dietMessage");
+
+function getLocalDate() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+if (dietDate && dietHistoryDate) {
+    dietDate.value = getLocalDate();
+    dietHistoryDate.value = getLocalDate();
+}
+
+
+// Nutrition values are approximate.
+// Mass-based foods: values per 100 g or 100 ml.
+// Piece-based foods: values per piece.
+
+const foodNutrition = {
+
+    "rice": {
+        type: "mass",
+        calories: 130, protein: 2.7, carbs: 28, fat: 0.3
+    },
+
+    "idli": {
+        type: "piece",
+        calories: 58, protein: 2, carbs: 12, fat: 0.4
+    },
+
+    "dosa": {
+        type: "piece",
+        calories: 133, protein: 3, carbs: 18, fat: 5
+    },
+
+    "chapati": {
+        type: "piece",
+        calories: 104, protein: 3, carbs: 18, fat: 2.5
+    },
+
+    "egg": {
+        type: "piece",
+        calories: 72, protein: 6.3, carbs: 0.4, fat: 4.8
+    },
+
+    "boiled egg": {
+        type: "piece",
+        calories: 78, protein: 6.3, carbs: 0.6, fat: 5.3
+    },
+
+    "banana": {
+        type: "piece",
+        calories: 105, protein: 1.3, carbs: 27, fat: 0.4
+    },
+
+    "apple": {
+        type: "piece",
+        calories: 95, protein: 0.5, carbs: 25, fat: 0.3
+    },
+
+    "milk": {
+        type: "liquid",
+        calories: 61, protein: 3.2, carbs: 4.8, fat: 3.3
+    },
+
+    "curd": {
+        type: "mass",
+        calories: 61, protein: 3.5, carbs: 4.7, fat: 3.3
+    },
+
+    "chicken": {
+        type: "mass",
+        calories: 165, protein: 31, carbs: 0, fat: 3.6
+    },
+
+    "sambar": {
+        type: "mass",
+        calories: 70, protein: 3, carbs: 10, fat: 2
+    },
+
+    "pongal": {
+        type: "mass",
+        calories: 150, protein: 4, carbs: 22, fat: 5
+    },
+
+    "upma": {
+        type: "mass",
+        calories: 120, protein: 3, carbs: 20, fat: 3
+    },
+
+    "poori": {
+        type: "piece",
+        calories: 101, protein: 2, carbs: 12, fat: 5
+    },
+
+    "bread": {
+        type: "piece",
+        calories: 75, protein: 2.5, carbs: 13, fat: 1
+    },
+
+    "oats": {
+        type: "mass",
+        calories: 389, protein: 16.9, carbs: 66.3, fat: 6.9
+    },
+
+    "peanuts": {
+        type: "mass",
+        calories: 567, protein: 26, carbs: 16, fat: 49
+    }
+
+};
+
+
+// CALCULATE NUTRITION
+
+function calculateNutrition(foodName, quantity, unit) {
+
+    const food = foodNutrition[foodName.toLowerCase().trim()];
+
+    if (!food) return null;
+
+    let multiplier = 0;
+
+    if (food.type === "piece") {
+
+        if (unit !== "piece") return null;
+
+        multiplier = quantity;
+
+    } else if (food.type === "mass") {
+
+        if (unit === "g") {
+            multiplier = quantity / 100;
+        } else if (unit === "cup") {
+            multiplier = (quantity * 150) / 100;
+        } else if (unit === "serving") {
+            multiplier = (quantity * 150) / 100;
+        } else {
+            return null;
+        }
+
+    } else if (food.type === "liquid") {
+
+        if (unit === "ml") {
+            multiplier = quantity / 100;
+        } else if (unit === "cup") {
+            multiplier = (quantity * 240) / 100;
+        } else if (unit === "serving") {
+            multiplier = (quantity * 240) / 100;
+        } else {
+            return null;
+        }
+
+    }
+
+    return {
+        calories: Number((food.calories * multiplier).toFixed(1)),
+        protein: Number((food.protein * multiplier).toFixed(1)),
+        carbs: Number((food.carbs * multiplier).toFixed(1)),
+        fat: Number((food.fat * multiplier).toFixed(1))
+    };
+
+}
+
+
+// LOAD FOOD HISTORY
+
+async function loadDietEntries(date) {
+
+    if (!currentUser || !date) return;
+
+    try {
+
+        const entriesRef = collection(
+            db,
+            "users",
+            currentUser.uid,
+            "dietEntries"
+        );
+
+        const entriesQuery = query(
+            entriesRef,
+            where("date", "==", date)
+        );
+
+        const snapshot = await getDocs(entriesQuery);
+
+        const entries = [];
+
+        snapshot.forEach(documentSnapshot => {
+            entries.push(documentSnapshot.data());
+        });
+
+        entries.sort((a, b) => {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        renderDietHistory(entries);
+
+        if (dietDate && date === dietDate.value) {
+            updateDietSummary(entries);
+        }
+
+    } catch (error) {
+
+        console.error("Diet history error:", error);
+
+        if (dietHistoryList) {
+            dietHistoryList.textContent =
+                "Unable to load food history.";
+        }
+
+    }
+
+}
+
+
+// UPDATE NUTRITION SUMMARY
+
+function updateDietSummary(entries) {
+
+    const totals = {
+        calories: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0
+    };
+
+    entries.forEach(entry => {
+
+        totals.calories += entry.calories;
+        totals.protein += entry.protein;
+        totals.carbs += entry.carbs;
+        totals.fat += entry.fat;
+
+    });
+
+    document.getElementById("caloriesConsumed").textContent =
+        totals.calories.toFixed(1);
+
+    document.getElementById("proteinConsumed").textContent =
+        totals.protein.toFixed(1);
+
+    document.getElementById("carbsConsumed").textContent =
+        totals.carbs.toFixed(1);
+
+    document.getElementById("fatConsumed").textContent =
+        totals.fat.toFixed(1);
+
+}
+
+
+// DISPLAY FOOD HISTORY
+
+function renderDietHistory(entries) {
+
+    if (!dietHistoryList) return;
+
+    dietHistoryList.replaceChildren();
+
+    if (entries.length === 0) {
+
+        const message = document.createElement("p");
+        message.textContent = "No food entries for this date.";
+
+        dietHistoryList.appendChild(message);
+        return;
+
+    }
+
+    entries.forEach(entry => {
+
+        const card = document.createElement("div");
+        card.className = "food-history-item";
+
+        const heading = document.createElement("h4");
+        heading.textContent = entry.foodName;
+
+        const category = document.createElement("p");
+        category.textContent =
+            entry.category + " | " +
+            entry.quantity + " " + entry.unit;
+
+        const nutrition = document.createElement("p");
+        nutrition.textContent =
+            `${entry.calories} kcal | ` +
+            `Protein: ${entry.protein} g | ` +
+            `Carbs: ${entry.carbs} g | ` +
+            `Fat: ${entry.fat} g`;
+
+        const time = document.createElement("small");
+        time.textContent = entry.time || "";
+
+        card.appendChild(heading);
+        card.appendChild(category);
+        card.appendChild(nutrition);
+        card.appendChild(time);
+
+        dietHistoryList.appendChild(card);
+
+    });
+
+}
+
+
+// ADD FOOD TO FIREBASE
+
+if (dietForm) {
+
+    dietForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        if (!currentUser) {
+            dietMessage.textContent = "Please login first.";
+            return;
+        }
+
+        const date = dietDate.value;
+        const category = document.getElementById("mealCategory").value;
+        const foodName = document.getElementById("foodName").value.trim();
+        const quantity = Number(
+            document.getElementById("foodQuantity").value
+        );
+        const unit = document.getElementById("foodUnit").value;
+
+        if (!date || !category || !foodName || quantity <= 0 || !unit) {
+            dietMessage.textContent = "Please enter all food details.";
+            return;
+        }
+
+        const nutrition = calculateNutrition(
+            foodName,
+            quantity,
+            unit
+        );
+
+        if (!nutrition) {
+
+            dietMessage.textContent =
+                "Food not supported or unit mismatch. Try a listed food and its suitable unit.";
+
+            return;
+
+        }
+
+        const now = new Date();
+
+        const entry = {
+
+            date: date,
+            category: category,
+            foodName: foodName,
+            quantity: quantity,
+            unit: unit,
+
+            calories: nutrition.calories,
+            protein: nutrition.protein,
+            carbs: nutrition.carbs,
+            fat: nutrition.fat,
+
+            time: now.toLocaleTimeString(),
+            createdAt: Date.now()
+
+        };
+
+        try {
+
+            const entriesRef = collection(
+                db,
+                "users",
+                currentUser.uid,
+                "dietEntries"
+            );
+
+            await addDoc(entriesRef, entry);
+
+            dietMessage.textContent =
+                "Food saved successfully!";
+
+            dietForm.reset();
+
+            dietDate.value = date;
+            dietHistoryDate.value = date;
+
+            await loadDietEntries(date);
+
+        } catch (error) {
+
+            console.error("Food save error:", error);
+
+            dietMessage.textContent =
+                "Food could not be saved. Please try again.";
+
+        }
+
+    });
+
+}
+
+
+// DATE FILTERS
+
+if (dietHistoryDate) {
+
+    dietHistoryDate.addEventListener("change", () => {
+        loadDietEntries(dietHistoryDate.value);
+    });
+
+}
+
+if (dietDate) {
+
+    dietDate.addEventListener("change", () => {
+        loadDietEntries(dietDate.value);
+    });
+
+}
+
 
     // SIDEBAR NAVIGATION
 
@@ -304,9 +740,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (user) {
 
-            loadProfile(user);
+    loadProfile(user);
 
-        }
+    if (dietDate) {
+        loadDietEntries(dietDate.value);
+    }
+
+}
 
     });
 
