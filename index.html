@@ -23,7 +23,7 @@
             <a href="#workoutSection">Workout Plan</a>
             <a href="#foodTracker">Food Tracker</a>
             <a href="#waterTracker">Water Tracker</a>
-            <a href="#weightSection">Weight Progress</a>
+            <a href="#weightProgressSection">Weight Progress</a>
             <a href="#challengeSection">30 Day Challenge</a>
         </nav>
 
@@ -704,7 +704,92 @@
 
 </section>
 
+        
+<!-- WEIGHT PROGRESS TRACKER -->
+<section id="weightProgressSection" class="future-section">
 
+    <div class="section-heading">
+        <div>
+            <p class="section-label">YOUR JOURNEY</p>
+            <h2>Weight Progress Tracker</h2>
+            <p>Record and monitor your weight changes.</p>
+        </div>
+    </div>
+
+    <!-- WEIGHT SUMMARY -->
+    <div class="diet-summary">
+        <h3>Weight Overview</h3>
+
+        <div class="nutrition-grid">
+            <div class="nutrition-card">
+                <span>Starting Weight</span>
+                <h3><span id="startingWeight">--</span> kg</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Latest Weight</span>
+                <h3><span id="latestWeight">--</span> kg</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Weight Change</span>
+                <h3><span id="weightChange">0</span> kg</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Target Remaining</span>
+                <h3><span id="weightRemaining">--</span> kg</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD WEIGHT -->
+    <div class="diet-entry-card">
+        <h3>Record Today's Weight</h3>
+
+        <form id="weightForm">
+
+            <div class="form-group">
+                <label for="weightDate">Date</label>
+                <input type="date" id="weightDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="weightInput">Your Weight (kg)</label>
+                <input
+                    type="number"
+                    id="weightInput"
+                    min="1"
+                    max="500"
+                    step="0.1"
+                    placeholder="Example: 90.5"
+                    required
+                >
+            </div>
+
+            <button type="submit">Save Weight</button>
+            <p id="weightMessage"></p>
+
+        </form>
+    </div>
+
+    <!-- WEIGHT HISTORY -->
+    <div class="diet-history-card">
+        <h3>Weight History</h3>
+
+        <div class="form-group">
+            <label for="weightHistoryDate">View Date</label>
+            <input type="date" id="weightHistoryDate">
+        </div>
+
+        <div id="weightHistoryList">
+            <p>No weight records yet.</p>
+        </div>
+    </div>
+
+</section>
+
+        
         <section id="challengeSection" class="future-section">
             <h2>30 / 31 Day Challenge</h2>
             <p>Your daily challenge will be built here.</p>
