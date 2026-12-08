@@ -411,10 +411,162 @@
 </section>
 
 
-        <section id="waterTracker" class="future-section">
-            <h2>Water Tracker</h2>
-            <p>Your water tracker will be built here.</p>
-        </section>
+        
+<!-- WATER TRACKER -->
+<section id="waterTracker" class="future-section">
+
+    <div class="section-heading">
+        <h2>Water Tracker</h2>
+        <p>Stay hydrated and track your daily water intake.</p>
+    </div>
+
+    <!-- DAILY WATER SUMMARY -->
+    <div class="diet-summary">
+
+        <h3>Today's Water Intake</h3>
+
+        <div class="nutrition-grid">
+
+            <div class="nutrition-card">
+                <span>Daily Target</span>
+                <h3><span id="waterTarget">2000</span> ml</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Consumed</span>
+                <h3><span id="waterConsumed">0</span> ml</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Remaining</span>
+                <h3><span id="waterRemaining">2000</span> ml</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Progress</span>
+                <h3><span id="waterProgress">0</span>%</h3>
+            </div>
+
+        </div>
+
+        <div class="progress-track">
+            <div id="waterProgressBar" class="progress-fill"></div>
+        </div>
+
+    </div>
+
+
+    <!-- WATER TARGET -->
+    <div class="diet-entry-card">
+
+        <h3>Daily Water Target</h3>
+
+        <form id="waterTargetForm">
+
+            <div class="form-group">
+                <label for="waterTargetInput">
+                    Set Daily Target (ml)
+                </label>
+
+                <input
+                    type="number"
+                    id="waterTargetInput"
+                    min="1"
+                    max="10000"
+                    value="2000"
+                    required
+                >
+            </div>
+
+            <button type="submit">
+                Save Target
+            </button>
+
+            <p id="waterTargetMessage"></p>
+
+        </form>
+
+    </div>
+
+
+    <!-- ADD WATER -->
+    <div class="diet-entry-card">
+
+        <h3>Add Water Intake</h3>
+
+        <form id="waterForm">
+
+            <div class="form-group">
+                <label for="waterDate">Date</label>
+
+                <input
+                    type="date"
+                    id="waterDate"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="waterAmount">Water Amount (ml)</label>
+
+                <select id="waterAmount" required>
+                    <option value="">Select Amount</option>
+                    <option value="250">250 ml</option>
+                    <option value="500">500 ml</option>
+                    <option value="750">750 ml</option>
+                    <option value="1000">1000 ml</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="customWaterAmount">
+                    Or Custom Amount (ml)
+                </label>
+
+                <input
+                    type="number"
+                    id="customWaterAmount"
+                    min="1"
+                    max="5000"
+                    placeholder="Enter custom amount"
+                >
+            </div>
+
+            <button type="submit">
+                Add Water
+            </button>
+
+            <p id="waterMessage"></p>
+
+        </form>
+
+    </div>
+
+
+    <!-- WATER HISTORY -->
+    <div class="diet-history-card">
+
+        <h3>Water History</h3>
+
+        <div class="form-group">
+            <label for="waterHistoryDate">
+                View Date
+            </label>
+
+            <input
+                type="date"
+                id="waterHistoryDate"
+            >
+        </div>
+
+        <div id="waterHistoryList">
+            <p>No water records yet.</p>
+        </div>
+
+    </div>
+
+</section>
+
 
         <section id="challengeSection" class="future-section">
             <h2>30 / 31 Day Challenge</h2>
