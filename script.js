@@ -911,6 +911,358 @@ function updateFoodTracker(entries) {
 
 }
 
+    
+// =====================================
+// FITBUDDY WATER TRACKER
+// =====================================
+
+const waterForm = document.getElementById("waterForm");
+const waterTargetForm = document.getElementById("waterTargetForm");
+
+const waterDate = document.getElementById("waterDate");
+const waterHistoryDate = document.getElementById("waterHistoryDate");
+
+const waterAmount = document.getElementById("waterAmount");
+const customWaterAmount = document.getElementById("customWaterAmount");
+
+const waterHistoryList = document.getElementById("waterHistoryList");
+
+let dailyWaterTarget = 2000;
+
+
+// SET DEFAULT DATES
+
+if (waterDate && waterHistoryDate) {
+    waterDate.value = getLocalDate();
+    waterHistoryDate.value = getLocalDate();
+}
+
+
+// UPDATE WATER SUMMARY
+
+function updateWaterSummary(entries) {
+
+    const consumed = entries.reduce((total, entry) => {
+        return total + (Number(entry.amount) || 0);
+    }, 0);
+
+    const remaining = Math.max(dailyWaterTarget - consumed, 0);
+
+    const progress = dailyWaterTarget > 0
+        ? Math.min((consumed / dailyWaterTarget) * 100, 100)
+        : 0;
+
+    document.getElementById("waterTarget").textContent =
+        dailyWaterTarget;
+
+    document.getElementById("waterConsumed").textContent =
+        consumed;
+
+    document.getElementById("waterRemaining").textContent =
+        remaining;
+
+    document.getElementById("waterProgress").textContent =
+        progress.toFixed(1);
+
+    document.getElementById("waterProgressBar").style.width =
+        progress + "%";
+
+}
+
+
+// LOAD DAILY WATER TARGET
+
+async function loadWaterTarget() {
+
+    if (!currentUser) return;
+
+    try {
+
+        const userRef = doc(db, "users", currentUser.uid);
+        const userSnapshot = await getDoc(userRef);
+
+        if (userSnapshot.exists()) {
+
+            const savedTarget = Number(
+                userSnapshot.data().waterTarget
+            );
+
+            if (Number.isFinite(savedTarget) && savedTarget > 0) {
+                dailyWaterTarget = savedTarget;
+            }
+
+        }
+
+        document.getElementById("waterTargetInput").value =
+            dailyWaterTarget;
+
+        await loadWaterHistory(
+            waterHistoryDate ? waterHistoryDate.value : getLocalDate()
+        );
+
+    } catch (error) {
+
+        console.error("Water target loading error:", error);
+
+    }
+
+}
+
+
+// SAVE DAILY WATER TARGET
+
+if (waterTargetForm) {
+
+    waterTargetForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        if (!currentUser) {
+            document.getElementById("waterTargetMessage").textContent =
+                "Please login first.";
+            return;
+        }
+
+        const target = Number(
+            document.getElementById("waterTargetInput").value
+        );
+
+        if (!Number.isFinite(target) || target < 1 || target > 10000) {
+
+            document.getElementById("waterTargetMessage").textContent =
+                "Enter a target between 1 and 10000 ml.";
+
+            return;
+
+        }
+
+        try {
+
+            const userRef = doc(db, "users", currentUser.uid);
+
+            await setDoc(userRef, {
+                waterTarget: target
+            }, { merge: true });
+
+            dailyWaterTarget = target;
+
+            document.getElementById("waterTargetMessage").textContent =
+                "Daily water target saved successfully!";
+
+            await loadWaterHistory(
+                waterHistoryDate.value || getLocalDate()
+            );
+
+        } catch (error) {
+
+            console.error("Water target save error:", error);
+
+            document.getElementById("waterTargetMessage").textContent =
+                "Unable to save water target.";
+
+        }
+
+    });
+
+}
+
+
+// LOAD WATER HISTORY
+
+async function loadWaterHistory(date) {
+
+    if (!currentUser || !date) return;
+
+    try {
+
+        const entriesRef = collection(
+            db,
+            "users",
+            currentUser.uid,
+            "waterEntries"
+        );
+
+        const entriesQuery = query(
+            entriesRef,
+            where("date", "==", date)
+        );
+
+        const snapshot = await getDocs(entriesQuery);
+
+        const entries = [];
+
+        snapshot.forEach(documentSnapshot => {
+            entries.push(documentSnapshot.data());
+        });
+
+        entries.sort((a, b) => {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        updateWaterSummary(entries);
+        renderWaterHistory(entries);
+
+    } catch (error) {
+
+        console.error("Water history loading error:", error);
+
+        waterHistoryList.textContent =
+            "Unable to load water history.";
+
+    }
+
+}
+
+
+// DISPLAY WATER HISTORY
+
+function renderWaterHistory(entries) {
+
+    waterHistoryList.replaceChildren();
+
+    if (entries.length === 0) {
+
+        const message = document.createElement("p");
+        message.textContent = "No water records for this date.";
+
+        waterHistoryList.appendChild(message);
+        return;
+
+    }
+
+    entries.forEach(entry => {
+
+        const card = document.createElement("div");
+        card.className = "food-history-item";
+
+        const heading = document.createElement("h4");
+        heading.textContent = entry.amount + " ml";
+
+        const time = document.createElement("p");
+        time.textContent = entry.time || "";
+
+        card.appendChild(heading);
+        card.appendChild(time);
+
+        waterHistoryList.appendChild(card);
+
+    });
+
+}
+
+
+// ADD WATER ENTRY
+
+if (waterForm) {
+
+    waterForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        if (!currentUser) {
+
+            document.getElementById("waterMessage").textContent =
+                "Please login first.";
+
+            return;
+
+        }
+
+        const date = waterDate.value;
+
+        const customAmount = Number(customWaterAmount.value);
+
+        const selectedAmount = Number(waterAmount.value);
+
+        const amount = customWaterAmount.value.trim()
+            ? customAmount
+            : selectedAmount;
+
+        if (
+            !date ||
+            !Number.isFinite(amount) ||
+            amount <= 0 ||
+            amount > 5000
+        ) {
+
+            document.getElementById("waterMessage").textContent =
+                "Please enter a valid water amount.";
+
+            return;
+
+        }
+
+        const now = new Date();
+
+        const entry = {
+
+            date: date,
+            amount: amount,
+            time: now.toLocaleTimeString(),
+            createdAt: Date.now()
+
+        };
+
+        try {
+
+            const entriesRef = collection(
+                db,
+                "users",
+                currentUser.uid,
+                "waterEntries"
+            );
+
+            await addDoc(entriesRef, entry);
+
+            document.getElementById("waterMessage").textContent =
+                "Water intake saved successfully!";
+
+            waterForm.reset();
+
+            waterDate.value = date;
+
+            await loadWaterHistory(date);
+
+            waterHistoryDate.value = date;
+
+        } catch (error) {
+
+            console.error("Water entry save error:", error);
+
+            document.getElementById("waterMessage").textContent =
+                "Water intake could not be saved.";
+
+        }
+
+    });
+
+}
+
+
+// DATE FILTERS
+
+if (waterDate) {
+
+    waterDate.addEventListener("change", () => {
+
+        waterHistoryDate.value = waterDate.value;
+        loadWaterHistory(waterDate.value);
+
+    });
+
+}
+
+if (waterHistoryDate) {
+
+    waterHistoryDate.addEventListener("change", () => {
+
+        waterDate.value = waterHistoryDate.value;
+        loadWaterHistory(waterHistoryDate.value);
+
+    });
+
+}
+
 
 
     // FIREBASE LOGIN STATUS
@@ -931,6 +1283,7 @@ function updateFoodTracker(entries) {
             loadFoodTracker(trackerDate.value);
         }
 
+        loadWaterTarget();
     }
 
 });
