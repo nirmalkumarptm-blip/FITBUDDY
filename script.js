@@ -15,6 +15,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const profileForm = document.getElementById("profileForm");
 
+    
+    // DIET PLANNER NAVIGATION
+
+    const dietPlannerCard = document.getElementById("dietPlannerCard");
+    const dietPlannerSection = document.getElementById("dietPlannerSection");
+    const closeDietPlanner = document.getElementById("closeDietPlanner");
+
+    dietPlannerCard.addEventListener("click", () => {
+        dietPlannerSection.hidden = false;
+
+        dietPlannerSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+
+    closeDietPlanner.addEventListener("click", () => {
+        dietPlannerSection.hidden = true;
+
+        dietPlannerCard.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    });
+
+
     let currentUser = null;
 
     function updateDashboard(profile) {
