@@ -1,111 +1,81 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>FITBUDDY | Diet & Fitness Tracker</title>
-
+    <title>FITBUDDY | Your Fitness Journey</title>
     <meta name="theme-color" content="#101422">
-
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <div class="app-container">
+<div class="app-container">
 
-        <!-- HEADER -->
-        <header class="header">
-            <div class="logo">FIT<span>BUDDY</span></div>
-            <button class="profile-btn">My Profile</button>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">FIT<span>BUDDY</span></div>
+
+        <nav class="sidebar-nav">
+            <a href="#dashboard" class="active">Dashboard</a>
+            <a href="#dietPlannerSection">Diet Planner</a>
+            <a href="#workoutSection">Workout Plan</a>
+            <a href="#foodTracker">Food Tracker</a>
+            <a href="#waterTracker">Water Tracker</a>
+            <a href="#weightSection">Weight Progress</a>
+            <a href="#challengeSection">30 Day Challenge</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="profile-btn" onclick="document.getElementById('profileSection').scrollIntoView({behavior:'smooth'})">
+                My Profile
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div>
+                <p class="welcome-label">YOUR PERSONAL FITNESS SPACE</p>
+                <h2>FITBUDDY Dashboard</h2>
+            </div>
+            <div class="user-area">
+                <span id="authMessage">Welcome!</span>
+                <button id="logoutBtn" hidden>Logout</button>
+            </div>
         </header>
 
-        <!-- MAIN DASHBOARD -->
-        <main>
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="dashboard-section">
 
-            <section class="welcome-section">
-                <p class="welcome-label">YOUR FITNESS JOURNEY</p>
-                <h1>Welcome to <span>FITBUDDY</span></h1>
-                <p>Build healthy habits. Track your progress. Reach your goal.</p>
-            </section>
-
-            
-<!-- FITBUDDY LOGIN / SIGNUP -->
-<section class="auth-section" id="authSection">
-
-    <h2>FITBUDDY Account</h2>
-    <p>Create an account or login to continue.</p>
-
-    <form id="authForm">
-
-        <label for="authEmail">Email Address</label>
-        <input type="email" id="authEmail"
-               placeholder="Enter your email" required>
-
-        <label for="authPassword">Password</label>
-        <input type="password" id="authPassword"
-               placeholder="Enter password" minlength="6" required>
-
-        <button type="button" id="signupBtn">Create Account</button>
-        <button type="button" id="loginBtn">Login</button>
-
-    </form>
-
-    <p id="authMessage"></p>
-
-    <button type="button" id="logoutBtn" hidden>Logout</button>
-
-</section>
-
-
-            
-<!-- PERSONAL PROFILE SETUP -->
-<section class="profile-section">
-
-    <h2>Personal Profile</h2>
-    <p>Enter your details to start your fitness journey.</p>
-
-    <form id="profileForm">
-
-        <label for="userName">Your Name</label>
-        <input type="text" id="userName" placeholder="Enter your name" required>
-
-        <label for="userAge">Age</label>
-        <input type="number" id="userAge" placeholder="Enter your age" min="18" required>
-
-        <label for="userHeight">Height (cm)</label>
-        <input type="number" id="userHeight" placeholder="Enter your height" min="1" required>
-
-        <label for="inputCurrentWeight">Current Weight (kg)</label>
-        <input type="number" id="inputCurrentWeight" placeholder="Enter current weight" min="1" step="0.1" required>
-
-        <label for="inputTargetWeight">Target Weight (kg)</label>
-        <input type="number" id="inputTargetWeight" placeholder="Enter target weight" min="1" step="0.1" required>
-
-        <label for="challengeDuration">Challenge Duration</label>
-        <select id="challengeDuration">
-            <option value="30">30 Days</option>
-            <option value="31">31 Days</option>
-        </select>
-
-        <button type="submit">Save My Profile</button>
-
-    </form>
-
-</section>
-
+            <div class="hero-card">
+                <div>
+                    <p>YOUR FITNESS JOURNEY STARTS HERE</p>
+                    <h1>Build Better Habits.<br>
+                        Become <span>Stronger.</span>
+                    </h1>
+                    <p>Track your food, workouts and daily progress.</p>
+                    <a href="#dietPlannerSection" class="primary-link">
+                        Explore My Journey
+                    </a>
+                </div>
+            </div>
 
             <!-- WEIGHT OVERVIEW -->
-            <section class="weight-section">
-
+            <section class="weight-section" id="weightSection">
                 <div class="section-heading">
-                    <h2>My Weight Goals</h2>
-                    <span>30 Day Challenge</span>
+                    <div>
+                        <p class="section-label">YOUR TARGETS</p>
+                        <h2>My Weight Goals</h2>
+                    </div>
+                    <span class="challenge-tag">30 / 31 Day Challenge</span>
                 </div>
 
                 <div class="weight-grid">
-
                     <div class="info-card">
                         <p>Current Weight</p>
                         <h2 id="currentWeight">-- kg</h2>
@@ -120,109 +90,178 @@
                         <p>Days Completed</p>
                         <h2 id="daysCompleted">0 / 30</h2>
                     </div>
-
                 </div>
-
             </section>
 
             <!-- DAILY PROGRESS -->
             <section class="progress-section">
-
-                <h2>Today's Progress</h2>
-
-                <div class="progress-card">
-                    <div class="progress-circle">
-                        <span id="progressPercent">0%</span>
-                    </div>
-
+                <div class="section-heading">
                     <div>
-                        <h3>Keep Moving!</h3>
-                        <p>Your daily goals will appear here.</p>
+                        <p class="section-label">DAILY ACTIVITY</p>
+                        <h2>Today's Progress</h2>
                     </div>
+                    <span id="progressPercent">0%</span>
                 </div>
 
+                <div class="progress-card">
+                    <div>
+                        <h3>Keep Moving Forward!</h3>
+                        <p>Your daily fitness progress will appear here.</p>
+                    </div>
+                </div>
             </section>
 
-            
-<!-- DIET PLANNER SECTION -->
-<section class="diet-planner-section" id="dietPlannerSection" hidden>
-
-    <h2>My Diet Planner</h2>
-    <p>Track your daily food and nutrition.</p>
-
-    <div class="diet-summary">
-        <h3>Today's Nutrition</h3>
-        <p>Calories: <span id="caloriesConsumed">0</span> kcal</p>
-        <p>Protein: <span id="proteinConsumed">0</span> g</p>
-        <p>Carbohydrates: <span id="carbsConsumed">0</span> g</p>
-        <p>Fat: <span id="fatConsumed">0</span> g</p>
-    </div>
-
-    <button type="button" id="closeDietPlanner">Back to Dashboard</button>
-
-</section>
-
-
-            <!-- FEATURES -->
+            <!-- ACTIVITIES -->
             <section class="features-section">
-
-                <h2>My Fitness Activities</h2>
+                <div class="section-heading">
+                    <div>
+                        <p class="section-label">YOUR FITNESS TOOLS</p>
+                        <h2>My Activities</h2>
+                    </div>
+                </div>
 
                 <div class="features-grid">
 
                     <div class="feature-card" id="dietPlannerCard">
-    <span>01</span>
-    <h3>Diet Planner</h3>
-    <p>Breakfast, lunch, snacks and dinner.</p>
-</div>
+                        <span>01</span>
+                        <h3>Diet Planner</h3>
+                        <p>Plan and track your daily meals.</p>
+                    </div>
 
-                    <div class="feature-card">
+                    <div class="feature-card" id="workoutCard">
                         <span>02</span>
                         <h3>Workout Plan</h3>
-                        <p>Walking and daily exercise tracking.</p>
+                        <p>Track your daily exercises.</p>
                     </div>
 
-                    <div class="feature-card">
+                    <div class="feature-card" id="foodCard">
                         <span>03</span>
                         <h3>Food Tracker</h3>
-                        <p>Calories, protein and nutrition details.</p>
+                        <p>Monitor calories and nutrition.</p>
                     </div>
 
-                    <div class="feature-card">
+                    <div class="feature-card" id="waterCard">
                         <span>04</span>
                         <h3>Water Tracker</h3>
-                        <p>Track your daily water intake.</p>
+                        <p>Stay hydrated throughout the day.</p>
                     </div>
 
-                    <div class="feature-card">
+                    <div class="feature-card" id="weightCard">
                         <span>05</span>
                         <h3>Weight Progress</h3>
                         <p>Monitor your weight changes.</p>
                     </div>
 
-                    <div class="feature-card">
+                    <div class="feature-card" id="challengeCard">
                         <span>06</span>
                         <h3>30 Day Challenge</h3>
-                        <p>Track your daily achievements.</p>
+                        <p>Complete your daily goals.</p>
                     </div>
 
                 </div>
-
             </section>
 
-        </main>
+        </section>
 
-        <!-- FOOTER -->
+        <!-- AUTHENTICATION -->
+        <section class="auth-section" id="authSection">
+            <h2>FITBUDDY Account</h2>
+            <p>Create an account or login to continue.</p>
+
+            <form id="authForm">
+                <label for="authEmail">Email Address</label>
+                <input type="email" id="authEmail"
+                       placeholder="Enter your email" required>
+
+                <label for="authPassword">Password</label>
+                <input type="password" id="authPassword"
+                       placeholder="Enter password" minlength="6" required>
+
+                <button type="button" id="signupBtn">Create Account</button>
+                <button type="button" id="loginBtn">Login</button>
+            </form>
+        </section>
+
+        <!-- PERSONAL PROFILE -->
+        <section class="profile-section" id="profileSection">
+            <h2>Personal Profile</h2>
+            <p>Your personal fitness information.</p>
+
+            <form id="profileForm">
+                <label for="userName">Your Name</label>
+                <input type="text" id="userName" placeholder="Enter your name" required>
+
+                <label for="userAge">Age</label>
+                <input type="number" id="userAge" min="18" required>
+
+                <label for="userHeight">Height (cm)</label>
+                <input type="number" id="userHeight" min="1" required>
+
+                <label for="inputCurrentWeight">Current Weight (kg)</label>
+                <input type="number" id="inputCurrentWeight" min="1" step="0.1" required>
+
+                <label for="inputTargetWeight">Target Weight (kg)</label>
+                <input type="number" id="inputTargetWeight" min="1" step="0.1" required>
+
+                <label for="challengeDuration">Challenge Duration</label>
+                <select id="challengeDuration">
+                    <option value="30">30 Days</option>
+                    <option value="31">31 Days</option>
+                </select>
+
+                <button type="submit">Save My Profile</button>
+            </form>
+        </section>
+
+        <!-- DIET PLANNER -->
+        <section class="diet-planner-section" id="dietPlannerSection" hidden>
+            <h2>My Diet Planner</h2>
+            <p>Track your daily food and nutrition.</p>
+
+            <div class="diet-summary">
+                <h3>Today's Nutrition</h3>
+                <p>Calories: <span id="caloriesConsumed">0</span> kcal</p>
+                <p>Protein: <span id="proteinConsumed">0</span> g</p>
+                <p>Carbohydrates: <span id="carbsConsumed">0</span> g</p>
+                <p>Fat: <span id="fatConsumed">0</span> g</p>
+            </div>
+
+            <button type="button" id="closeDietPlanner">
+                Back to Dashboard
+            </button>
+        </section>
+
+        <!-- FUTURE SECTIONS -->
+        <section id="workoutSection" class="future-section">
+            <h2>Workout Plan</h2>
+            <p>Your workout tracker will be built here.</p>
+        </section>
+
+        <section id="foodTracker" class="future-section">
+            <h2>Food Tracker</h2>
+            <p>Your food history will be built here.</p>
+        </section>
+
+        <section id="waterTracker" class="future-section">
+            <h2>Water Tracker</h2>
+            <p>Your water tracker will be built here.</p>
+        </section>
+
+        <section id="challengeSection" class="future-section">
+            <h2>30 / 31 Day Challenge</h2>
+            <p>Your daily challenge will be built here.</p>
+        </section>
+
         <footer>
             <p>FITBUDDY © 2026</p>
             <p>Your Health. Your Journey.</p>
         </footer>
 
-    </div>
+    </main>
+</div>
 
-    <script type="module" src="script.js"></script>
-    <script type="module" src="firebase.js"></script>
+<script type="module" src="script.js"></script>
+<script type="module" src="firebase.js"></script>
 
 </body>
 </html>
-
