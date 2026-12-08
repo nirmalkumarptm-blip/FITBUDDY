@@ -1264,6 +1264,354 @@ if (waterHistoryDate) {
 }
 
 
+    
+// =====================================
+// FITBUDDY WORKOUT TRACKER
+// =====================================
+
+const workoutForm = document.getElementById("workoutForm");
+
+const workoutDate = document.getElementById("workoutDate");
+const workoutHistoryDate = document.getElementById("workoutHistoryDate");
+
+const workoutType = document.getElementById("workoutType");
+const workoutStart = document.getElementById("workoutStart");
+const workoutEnd = document.getElementById("workoutEnd");
+
+const workoutDuration = document.getElementById("workoutDuration");
+const workoutCalories = document.getElementById("workoutCalories");
+
+const workoutHistoryList = document.getElementById("workoutHistoryList");
+
+
+// WORKOUT MET VALUES (APPROXIMATE)
+
+const workoutMET = {
+    "Walking": 3.5,
+    "Running": 8,
+    "Cycling": 6.8,
+    "Home Workout": 5,
+    "Yoga": 2.5,
+    "Other": 3
+};
+
+
+// SET DEFAULT DATES
+
+if (workoutDate && workoutHistoryDate) {
+    workoutDate.value = getLocalDate();
+    workoutHistoryDate.value = getLocalDate();
+}
+
+
+// CALCULATE DURATION AND CALORIES
+
+function calculateWorkout() {
+
+    const start = workoutStart.value;
+    const end = workoutEnd.value;
+    const type = workoutType.value;
+
+    workoutDuration.value = "";
+    workoutCalories.value = "";
+
+    if (!start || !end || !type) return;
+
+    const [startHour, startMinute] = start.split(":").map(Number);
+    const [endHour, endMinute] = end.split(":").map(Number);
+
+    const startTotal = startHour * 60 + startMinute;
+    const endTotal = endHour * 60 + endMinute;
+
+    const duration = endTotal - startTotal;
+
+    if (duration <= 0) {
+        document.getElementById("workoutMessage").textContent =
+            "End time must be later than start time.";
+        return;
+    }
+
+    const weight = Number(
+        document.getElementById("inputCurrentWeight").value
+    );
+
+    if (!Number.isFinite(weight) || weight <= 0) {
+        document.getElementById("workoutMessage").textContent =
+            "Please save your current weight in Profile first.";
+        return;
+    }
+
+    const met = workoutMET[type];
+
+    // Calories = MET × 3.5 × weight (kg) / 200 × minutes
+
+    const calories =
+        (met * 3.5 * weight / 200) * duration;
+
+    workoutDuration.value = duration;
+
+    workoutCalories.value = Math.round(calories);
+
+    document.getElementById("workoutMessage").textContent =
+        "Calories are estimated based on your profile weight.";
+
+}
+
+
+// AUTO CALCULATION EVENTS
+
+[workoutStart, workoutEnd, workoutType].forEach(input => {
+
+    if (input) {
+        input.addEventListener("change", calculateWorkout);
+    }
+
+});
+
+
+// LOAD WORKOUT HISTORY
+
+async function loadWorkoutHistory(date) {
+
+    if (!currentUser || !date) return;
+
+    try {
+
+        const entriesRef = collection(
+            db,
+            "users",
+            currentUser.uid,
+            "workoutEntries"
+        );
+
+        const entriesQuery = query(
+            entriesRef,
+            where("date", "==", date)
+        );
+
+        const snapshot = await getDocs(entriesQuery);
+
+        const entries = [];
+
+        snapshot.forEach(documentSnapshot => {
+            entries.push(documentSnapshot.data());
+        });
+
+        entries.sort((a, b) => {
+            return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        updateWorkoutSummary(entries);
+        renderWorkoutHistory(entries);
+
+    } catch (error) {
+
+        console.error("Workout history error:", error);
+
+        workoutHistoryList.textContent =
+            "Unable to load workout history.";
+
+    }
+
+}
+
+
+// UPDATE WORKOUT SUMMARY
+
+function updateWorkoutSummary(entries) {
+
+    const totalWorkouts = entries.length;
+
+    const totalDuration = entries.reduce((sum, entry) => {
+        return sum + (Number(entry.duration) || 0);
+    }, 0);
+
+    const totalCalories = entries.reduce((sum, entry) => {
+        return sum + (Number(entry.calories) || 0);
+    }, 0);
+
+    document.getElementById("totalWorkouts").textContent =
+        totalWorkouts;
+
+    document.getElementById("totalWorkoutDuration").textContent =
+        totalDuration;
+
+    document.getElementById("totalCaloriesBurned").textContent =
+        totalCalories;
+
+}
+
+
+// DISPLAY WORKOUT HISTORY
+
+function renderWorkoutHistory(entries) {
+
+    workoutHistoryList.replaceChildren();
+
+    if (entries.length === 0) {
+
+        const message = document.createElement("p");
+        message.textContent = "No workout records for this date.";
+
+        workoutHistoryList.appendChild(message);
+        return;
+
+    }
+
+    entries.forEach(entry => {
+
+        const card = document.createElement("div");
+        card.className = "food-history-item";
+
+        const heading = document.createElement("h3");
+        heading.textContent = entry.type;
+
+        const duration = document.createElement("p");
+        duration.textContent =
+            "Duration: " + entry.duration + " minutes";
+
+        const calories = document.createElement("p");
+        calories.textContent =
+            "Estimated calories burned: " + entry.calories + " kcal";
+
+        const timing = document.createElement("p");
+        timing.textContent =
+            entry.startTime + " - " + entry.endTime;
+
+        card.appendChild(heading);
+        card.appendChild(duration);
+        card.appendChild(calories);
+        card.appendChild(timing);
+
+        workoutHistoryList.appendChild(card);
+
+    });
+
+}
+
+
+// SAVE WORKOUT TO FIREBASE
+
+if (workoutForm) {
+
+    workoutForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        if (!currentUser) {
+
+            document.getElementById("workoutMessage").textContent =
+                "Please login first.";
+
+            return;
+
+        }
+
+        calculateWorkout();
+
+        const date = workoutDate.value;
+        const type = workoutType.value;
+        const startTime = workoutStart.value;
+        const endTime = workoutEnd.value;
+
+        const duration = Number(workoutDuration.value);
+        const calories = Number(workoutCalories.value);
+
+        if (
+            !date ||
+            !type ||
+            !startTime ||
+            !endTime ||
+            !Number.isFinite(duration) ||
+            duration <= 0 ||
+            !Number.isFinite(calories) ||
+            calories <= 0
+        ) {
+
+            document.getElementById("workoutMessage").textContent =
+                "Please enter valid workout details.";
+
+            return;
+
+        }
+
+        const entry = {
+
+            date: date,
+            type: type,
+            startTime: startTime,
+            endTime: endTime,
+            duration: duration,
+            calories: calories,
+            createdAt: Date.now()
+
+        };
+
+        try {
+
+            const entriesRef = collection(
+                db,
+                "users",
+                currentUser.uid,
+                "workoutEntries"
+            );
+
+            await addDoc(entriesRef, entry);
+
+            document.getElementById("workoutMessage").textContent =
+                "Workout saved successfully!";
+
+            workoutForm.reset();
+
+            workoutDate.value = date;
+
+            workoutDuration.value = "";
+            workoutCalories.value = "";
+
+            await loadWorkoutHistory(date);
+
+            workoutHistoryDate.value = date;
+
+        } catch (error) {
+
+            console.error("Workout save error:", error);
+
+            document.getElementById("workoutMessage").textContent =
+                "Workout could not be saved. Please try again.";
+
+        }
+
+    });
+
+}
+
+
+// DATE FILTERS
+
+if (workoutDate) {
+
+    workoutDate.addEventListener("change", () => {
+
+        workoutHistoryDate.value = workoutDate.value;
+
+        loadWorkoutHistory(workoutDate.value);
+
+    });
+
+}
+
+if (workoutHistoryDate) {
+
+    workoutHistoryDate.addEventListener("change", () => {
+
+        workoutDate.value = workoutHistoryDate.value;
+
+        loadWorkoutHistory(workoutHistoryDate.value);
+
+    });
+
+}
+
 
     // FIREBASE LOGIN STATUS
 
@@ -1284,6 +1632,10 @@ if (waterHistoryDate) {
         }
 
         loadWaterTarget();
+
+        if (workoutDate) {
+    loadWorkoutHistory(workoutDate.value);
+}
     }
 
 });
