@@ -1612,6 +1612,189 @@ if (workoutHistoryDate) {
 
 }
 
+    
+// WEIGHT PROGRESS TRACKER
+
+const weightForm = document.getElementById("weightForm");
+const weightDate = document.getElementById("weightDate");
+const weightInput = document.getElementById("weightInput");
+const weightMessage = document.getElementById("weightMessage");
+const weightHistoryDate = document.getElementById("weightHistoryDate");
+const weightHistoryList = document.getElementById("weightHistoryList");
+
+if (weightDate) weightDate.value = getLocalDate();
+if (weightHistoryDate) weightHistoryDate.value = getLocalDate();
+
+let startingWeightValue = 0;
+let targetWeightValue = 0;
+let allWeightEntries = [];
+
+// LOAD WEIGHT HISTORY
+
+async function loadWeightHistory() {
+    if (!currentUser) return;
+
+    try {
+        const userRef = doc(db, "users", currentUser.uid);
+        const userSnap = await getDoc(userRef);
+
+        if (userSnap.exists()) {
+            const profile = userSnap.data().profile || {};
+
+            startingWeightValue = Number(profile.currentWeight) || 0;
+            targetWeightValue = Number(profile.targetWeight) || 0;
+        }
+
+        const weightRef = collection(
+            db,
+            "users",
+            currentUser.uid,
+            "weightEntries"
+        );
+
+        const snapshot = await getDocs(weightRef);
+
+        allWeightEntries = snapshot.docs.map(item => ({
+            id: item.id,
+            ...item.data()
+        }));
+
+        allWeightEntries.sort((a, b) =>
+            a.date.localeCompare(b.date)
+        );
+
+        updateWeightSummary();
+        renderWeightHistory(weightHistoryDate.value);
+
+    } catch (error) {
+        console.error("Weight history error:", error);
+        weightMessage.textContent = "Unable to load weight history.";
+    }
+}
+
+// UPDATE WEIGHT SUMMARY
+
+function updateWeightSummary() {
+    const latestEntry = allWeightEntries.length
+        ? allWeightEntries[allWeightEntries.length - 1]
+        : null;
+
+    const latest = latestEntry
+        ? Number(latestEntry.weight)
+        : startingWeightValue;
+
+    const starting = startingWeightValue;
+    const change = starting - latest;
+    const remaining = latest - targetWeightValue;
+
+    document.getElementById("startingWeight").textContent =
+        starting ? starting.toFixed(1) : "--";
+
+    document.getElementById("latestWeight").textContent =
+        latest ? latest.toFixed(1) : "--";
+
+    document.getElementById("weightChange").textContent =
+        starting ? `${change > 0 ? "+" : ""}${change.toFixed(1)}` : "0.0";
+
+    document.getElementById("weightRemaining").textContent =
+        targetWeightValue ? remaining.toFixed(1) : "--";
+}
+
+// DISPLAY WEIGHT HISTORY
+
+function renderWeightHistory(date) {
+    weightHistoryList.innerHTML = "";
+
+    const entries = allWeightEntries
+        .filter(item => item.date === date)
+        .sort((a, b) => (b.timeSaved || "").localeCompare(a.timeSaved || ""));
+
+    if (entries.length === 0) {
+        weightHistoryList.textContent = "No weight records for this date.";
+        return;
+    }
+
+    entries.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "history-item";
+
+        const heading = document.createElement("h4");
+        heading.textContent = `${Number(item.weight).toFixed(1)} kg`;
+
+        const details = document.createElement("p");
+        details.textContent = `Recorded on ${item.date}`;
+
+        const time = document.createElement("p");
+        time.textContent = `Saved at ${item.timeSaved}`;
+
+        card.append(heading, details, time);
+        weightHistoryList.appendChild(card);
+    });
+}
+
+// SAVE WEIGHT
+
+weightForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+        weightMessage.textContent = "Please login first.";
+        return;
+    }
+
+    const weight = Number(weightInput.value);
+    const date = weightDate.value;
+
+    if (!weight || weight <= 0 || weight > 500 || !date) {
+        weightMessage.textContent = "Please enter a valid weight and date.";
+        return;
+    }
+
+    if (!startingWeightValue || !targetWeightValue) {
+        weightMessage.textContent = "Please save your Profile details first.";
+        return;
+    }
+
+    const weightData = {
+        date: date,
+        weight: weight,
+        timeSaved: new Date().toLocaleTimeString()
+    };
+
+    try {
+        const weightRef = collection(
+            db,
+            "users",
+            currentUser.uid,
+            "weightEntries"
+        );
+
+        await addDoc(weightRef, weightData);
+
+        weightMessage.textContent = "Weight saved successfully.";
+
+        weightForm.reset();
+        weightDate.value = getLocalDate();
+
+        await loadWeightHistory();
+
+    } catch (error) {
+        console.error("Weight save error:", error);
+        weightMessage.textContent = "Unable to save weight. Please try again.";
+    }
+});
+
+// DATE FILTER
+
+weightHistoryDate.addEventListener("change", function() {
+    renderWeightHistory(this.value);
+});
+
+weightDate.addEventListener("change", function() {
+    weightHistoryDate.value = this.value;
+    renderWeightHistory(this.value);
+});
+
 
     // FIREBASE LOGIN STATUS
 
@@ -1632,6 +1815,10 @@ if (workoutHistoryDate) {
         }
 
         loadWaterTarget();
+
+        if (weightHistoryDate) {
+    loadWeightHistory();
+}
 
         if (workoutDate) {
     loadWorkoutHistory(workoutDate.value);
