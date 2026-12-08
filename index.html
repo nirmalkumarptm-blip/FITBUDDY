@@ -790,10 +790,116 @@
 </section>
 
         
-        <section id="challengeSection" class="future-section">
+       
+<!-- 30 / 31 DAY CHALLENGE -->
+<section id="challengeSection" class="future-section">
+
+    <div class="section-heading">
+        <div>
+            <p class="section-label">YOUR FITNESS COMMITMENT</p>
             <h2>30 / 31 Day Challenge</h2>
-            <p>Your daily challenge will be built here.</p>
-        </section>
+            <p>Build healthy habits, one day at a time.</p>
+        </div>
+    </div>
+
+    <!-- CHALLENGE OVERVIEW -->
+    <div class="diet-summary">
+        <h3>Challenge Overview</h3>
+
+        <div class="nutrition-grid">
+
+            <div class="nutrition-card">
+                <span>Challenge Duration</span>
+                <h3><span id="challengeDays">30</span> Days</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Days Completed</span>
+                <h3><span id="challengeCompleted">0</span></h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Days Remaining</span>
+                <h3><span id="challengeRemaining">30</span></h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Overall Progress</span>
+                <h3><span id="challengeProgress">0</span>%</h3>
+            </div>
+
+        </div>
+
+        <div class="progress-track">
+            <div id="challengeProgressBar" class="progress-fill"></div>
+        </div>
+    </div>
+
+    <!-- START CHALLENGE -->
+    <div class="diet-entry-card">
+        <h3>Start Your Challenge</h3>
+
+        <form id="challengeForm">
+
+            <div class="form-group">
+                <label for="challengeStartDate">Start Date</label>
+                <input type="date" id="challengeStartDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="challengeDaysInput">Challenge Duration</label>
+                <select id="challengeDaysInput" required>
+                    <option value="30">30 Days</option>
+                    <option value="31">31 Days</option>
+                </select>
+            </div>
+
+            <button type="submit" id="startChallengeBtn">
+                Start Challenge
+            </button>
+
+            <p id="challengeMessage"></p>
+
+        </form>
+    </div>
+
+    <!-- TODAY'S GOALS -->
+    <div class="diet-entry-card">
+        <h3>Today's Fitness Goals</h3>
+
+        <div class="nutrition-grid">
+
+            <div class="nutrition-card">
+                <span>Diet Goal</span>
+                <h3 id="challengeDietStatus">Pending</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Workout Goal</span>
+                <h3 id="challengeWorkoutStatus">Pending</h3>
+            </div>
+
+            <div class="nutrition-card">
+                <span>Water Goal</span>
+                <h3 id="challengeWaterStatus">Pending</h3>
+            </div>
+
+        </div>
+
+        <p id="todayChallengeMessage"></p>
+    </div>
+
+    <!-- DAILY CHALLENGE HISTORY -->
+    <div class="diet-history-card">
+        <h3>Daily Challenge Progress</h3>
+
+        <div id="challengeHistoryList">
+            <p>Start your challenge to see daily progress.</p>
+        </div>
+    </div>
+
+</section>
+
 
         <footer>
             <p>FITBUDDY © 2026</p>
